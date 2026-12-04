@@ -81,7 +81,6 @@ a { color: inherit; }
 .eyebrow,
 .section-kicker,
 .when,
-.price,
 .countdown-kicker,
 .frame-caption,
 .shot-caption {
@@ -95,7 +94,6 @@ a { color: inherit; }
 
 .eyebrow { margin: 0 0 0.8rem; }
 
-.button,
 .text-button,
 .nav-toggle,
 .lightbox-bar button,
@@ -105,41 +103,8 @@ a { color: inherit; }
 .logo,
 .player button,
 .footer-note,
-.gate-hint,
-.modal-note,
-.error,
-.field > span,
-.choices legend {
+.gate-hint {
   font-family: Outfit, "Avenir Next", "Segoe UI", sans-serif;
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.9rem;
-  padding: 0.75rem 1.35rem;
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--ivory);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.button:hover { background: #3a322c; }
-
-.button-ghost {
-  background: transparent;
-  color: var(--ink);
-}
-
-.button-ghost:hover { background: rgba(36, 31, 28, 0.04); }
-
-.button.is-chosen {
-  background: transparent;
-  color: var(--gold-deep);
-  border-color: var(--gold);
 }
 
 .text-button,
@@ -251,10 +216,7 @@ a { color: inherit; }
 .lede,
 .section-lead,
 .chapter-copy p,
-.info-card p,
-.gift p,
-.modal-card p,
-.rsvp-success p {
+.info-card p {
   color: var(--ink-soft);
 }
 
@@ -494,8 +456,7 @@ html.is-gated .hero-photo { opacity: 0; }
   margin-top: 0.4rem;
 }
 
-.info-card,
-.gift {
+.info-card {
   background: rgba(255, 253, 251, 0.55);
   border: 1px solid var(--line);
 }
@@ -504,127 +465,18 @@ html.is-gated .hero-photo { opacity: 0; }
 
 .info-card-wide { grid-column: 1 / -1; }
 
-.info-card h3,
-.gift h3,
-.rsvp-success h3,
-.modal-card h3 {
+.info-card h3 {
   margin: 0.25rem 0 0.75rem;
   font-size: clamp(1.9rem, 3vw, 2.35rem);
   font-weight: 500;
   line-height: 1;
 }
 
-.info-card p,
-.gift p { margin: 0.6rem 0 0; font-size: 1.2rem; line-height: 1.45; }
+.info-card p { margin: 0.6rem 0 0; font-size: 1.2rem; line-height: 1.45; }
 
 .address { margin-top: 1rem !important; color: var(--ink) !important; }
 
 .info-card .text-link { display: inline-block; margin-top: 1rem; }
-
-.gift-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.9rem;
-}
-
-.gift {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.7rem;
-  min-height: 100%;
-  padding: 1.35rem 1.3rem 1.25rem;
-}
-
-.gift p { margin: 0; flex: 1; }
-
-.gift .price { margin: 0; }
-
-.gift .button { margin-top: 0.35rem; }
-
-.gift.is-chosen { background: rgba(141, 107, 63, 0.08); }
-
-.rsvp-layout {
-  display: grid;
-  grid-template-columns: 0.85fr 1.15fr;
-  gap: clamp(1.5rem, 4vw, 4rem);
-  align-items: start;
-}
-
-.rsvp-layout .section-intro { margin-bottom: 0; }
-
-.field { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 1.15rem; }
-
-.field > span,
-.choices legend {
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--gold-deep);
-}
-
-input,
-textarea,
-select {
-  width: 100%;
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid rgba(36, 31, 28, 0.28);
-  border-radius: 0;
-  padding: 0.65rem 0;
-  font-size: 1.3rem;
-}
-
-textarea {
-  border: 1px solid rgba(36, 31, 28, 0.28);
-  padding: 0.75rem 0.8rem;
-  resize: vertical;
-  min-height: 7.5rem;
-}
-
-.choices {
-  border: 0;
-  margin: 0 0 1.15rem;
-  padding: 0;
-  display: grid;
-  gap: 0.5rem;
-}
-
-.choices legend { margin-bottom: 0.65rem; padding: 0; }
-
-.choices label {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 2.9rem;
-  padding: 0.55rem 0.8rem;
-  border: 1px solid var(--line);
-  cursor: pointer;
-}
-
-.choices label:has(input:checked) {
-  border-color: var(--gold);
-  background: rgba(141, 107, 63, 0.08);
-}
-
-.choices input { width: 1rem; height: 1rem; accent-color: var(--gold-deep); }
-
-.choices span { font-size: 1.25rem; }
-
-.error {
-  color: var(--clay);
-  font-size: 0.82rem;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.error:empty { display: none; }
-
-.rsvp-success { display: none; }
-
-.rsvp-success.is-on { display: block; }
-
-.rsvp-success p { margin: 0 0 1.2rem; font-size: 1.35rem; }
 
 .site-footer {
   padding: 1rem 0 6.5rem;
@@ -951,11 +803,9 @@ textarea {
   transition: opacity 0.7s ease, transform 0.7s ease;
 }
 
-.lightbox,
-.modal { display: none; }
+.lightbox { display: none; }
 
-.lightbox.is-open,
-.modal.is-open { display: grid; }
+.lightbox.is-open { display: grid; }
 
 .lightbox {
   position: fixed;
@@ -1000,26 +850,6 @@ textarea {
 
 .lightbox-bar button:hover { background: rgba(251, 247, 242, 0.08); }
 
-.modal {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  place-items: center;
-  padding: 1.25rem;
-  background: rgba(36, 31, 28, 0.46);
-}
-
-.modal-card {
-  width: min(34rem, 100%);
-  padding: clamp(1.4rem, 4vw, 2.2rem);
-  background: var(--paper);
-  box-shadow: var(--shadow);
-}
-
-.modal-note { margin-top: 0.8rem !important; font-size: 0.95rem !important; }
-
-.modal-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; }
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .shot img { transition: transform 0.8s ease; }
   .shot:hover img { transform: scale(1.045); }
@@ -1048,9 +878,7 @@ textarea {
   .hero,
   .chapter,
   .chapter:nth-of-type(even),
-  .rsvp-layout,
-  .day-grid,
-  .gift-grid {
+  .day-grid {
     grid-template-columns: 1fr;
   }
 
@@ -1108,7 +936,7 @@ textarea {
 }
 
 @media print {
-  #gate, .player, .nav-toggle, .lightbox, .modal { display: none !important; }
+  #gate, .player, .nav-toggle, .lightbox { display: none !important; }
   .hero { min-height: auto; }
   .site-header { position: static; }
 }

@@ -120,50 +120,76 @@ function createMusic() {
 
   function setup() {
     if (!AudioContext) return false;
-    ctx = new AudioContext();
+    try {
+      ctx = new AudioContext({ latencyHint: "playback" });
+    } catch (error) {
+      ctx = new AudioContext();
+    }
     master = ctx.createGain();
     master.gain.value = 0.0001;
 
-    const toneFilter = ctx.createBiquadFilter();
-    toneFilter.type = "lowpass";
-    toneFilter.frequency.value = 2800;
+    const body = ctx.createBiquadFilter();
+    body.type = "highpass";
+    body.frequency.value = 48;
+    body.Q.value = 0.7;
 
-    const compressor = ctx.createDynamicsCompressor();
-    compressor.threshold.value = -18;
-    compressor.knee.value = 16;
-    compressor.ratio.value = 2.4;
-    compressor.attack.value = 0.008;
-    compressor.release.value = 0.22;
+    const warmth = ctx.createBiquadFilter();
+    warmth.type = "lowpass";
+    warmth.frequency.value = 4800;
+    warmth.Q.value = 0.45;
 
     const dry = ctx.createGain();
-    dry.gain.value = 0.82;
-    const wet = ctx.createGain();
-    wet.gain.value = 0.3;
-    const convolver = ctx.createConvolver();
-    convolver.normalize = false;
-    convolver.buffer = makeImpulse(2.3, 3.4);
+    dry.gain.value = 0.88;
 
-    master.connect(toneFilter);
-    toneFilter.connect(compressor);
-    compressor.connect(dry);
-    compressor.connect(convolver);
+    master.connect(body);
+    body.connect(warmth);
+    warmth.connect(dry);
     dry.connect(ctx.destination);
-    convolver.connect(wet);
-    wet.connect(ctx.destination);
+    connectHall(warmth);
     return true;
   }
 
-  function makeImpulse(duration, decay) {
-    const rate = ctx.sampleRate;
-    const length = Math.floor(rate * duration);
-    const buffer = ctx.createBuffer(2, length, rate);
-    for (let channel = 0; channel < 2; channel += 1) {
-      const data = buffer.getChannelData(channel);
-      for (let index = 0; index < length; index += 1) {
-        data[index] = (Math.random() * 2 - 1) * (1 - index / length) ** decay;
-      }
+  function connectHall(source) {
+    const send = ctx.createGain();
+    send.gain.value = 0.7;
+    const preFilter = ctx.createBiquadFilter();
+    preFilter.type = "highpass";
+    preFilter.frequency.value = 180;
+    const predelay = ctx.createDelay(0.08);
+    predelay.delayTime.value = 0.03;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.2;
+    const merger = ctx.createChannelMerger(2);
+
+    source.connect(send);
+    send.connect(preFilter);
+    preFilter.connect(predelay);
+
+    function combs(times, channel) {
+      const bus = ctx.createGain();
+      bus.gain.value = 0.4;
+      times.forEach((seconds) => {
+        const delay = ctx.createDelay(0.08);
+        delay.delayTime.value = seconds;
+        const damp = ctx.createBiquadFilter();
+        damp.type = "lowpass";
+        damp.frequency.value = 2200;
+        damp.Q.value = 0.6;
+        const feedback = ctx.createGain();
+        feedback.gain.value = 0.7;
+        predelay.connect(delay);
+        delay.connect(damp);
+        damp.connect(feedback);
+        feedback.connect(delay);
+        damp.connect(bus);
+      });
+      bus.connect(merger, 0, channel);
     }
-    return buffer;
+
+    combs([0.0313, 0.0371, 0.0419, 0.0467], 0);
+    combs([0.0337, 0.0397, 0.0443, 0.0491], 1);
+    merger.connect(wet);
+    wet.connect(ctx.destination);
   }
 
   function frequency(note) {
@@ -173,47 +199,62 @@ function createMusic() {
     return 440 * 2 ** ((midi - 69) / 12);
   }
 
-  function tone(freq, time, duration, volume) {
-    const partials = [1, 2, 3, 4];
-    const amplitudes = [1, 0.34, 0.15, 0.06];
+  function voice(freq, time, duration, volume) {
+    const length = Math.max(duration, 0.7);
+    const touch = volume * (0.9 + Math.random() * 0.16);
+    const partials = freq < 190
+      ? [[1, 1, 1], [2, 0.26, 0.5], [3, 0.07, 0.28]]
+      : [[1, 1, 1], [2, 0.36, 0.55], [3, 0.14, 0.32], [4, 0.05, 0.18], [5, 0.02, 0.11]];
+
     const filter = ctx.createBiquadFilter();
     filter.type = "lowpass";
-    filter.Q.value = 0.7;
-    filter.frequency.setValueAtTime(2600, time);
-    filter.frequency.exponentialRampToValueAtTime(640, time + duration);
+    filter.Q.value = 0.4;
+    const bloom = Math.min(4200, 1500 + freq * 1.6);
+    const settle = Math.max(780, bloom * 0.38);
+    filter.frequency.setValueAtTime(bloom, time);
+    filter.frequency.exponentialRampToValueAtTime(settle, time + length * 0.75);
 
-    const gain = ctx.createGain();
-    gain.gain.setValueAtTime(0.0001, time);
-    gain.gain.exponentialRampToValueAtTime(volume, time + 0.018);
-    gain.gain.exponentialRampToValueAtTime(Math.max(volume * 0.38, 0.0001), time + 0.16);
-    gain.gain.exponentialRampToValueAtTime(0.0001, time + duration);
-    filter.connect(gain);
-    gain.connect(master);
+    if (typeof ctx.createStereoPanner === "function") {
+      const panner = ctx.createStereoPanner();
+      const place = Math.max(-0.2, Math.min(0.2, Math.log2(freq / 311) * 0.07));
+      panner.pan.setValueAtTime(place, time);
+      filter.connect(panner);
+      panner.connect(master);
+    } else {
+      filter.connect(master);
+    }
 
-    partials.forEach((partial, index) => {
+    partials.forEach(([harmonic, amount, life]) => {
       const osc = ctx.createOscillator();
       osc.type = "sine";
-      osc.frequency.setValueAtTime(freq * partial, time);
-      const partialGain = ctx.createGain();
-      partialGain.gain.value = amplitudes[index];
-      osc.connect(partialGain);
-      partialGain.connect(filter);
+      const stretch = 1 + 0.00016 * harmonic * harmonic;
+      osc.frequency.setValueAtTime(freq * harmonic * stretch, time);
+      const gain = ctx.createGain();
+      const ring = Math.max(0.22, length * life);
+      const level = touch * amount;
+      const soften = Math.min(0.14, ring * 0.4);
+      gain.gain.setValueAtTime(0.0001, time);
+      gain.gain.exponentialRampToValueAtTime(level, time + 0.024);
+      gain.gain.exponentialRampToValueAtTime(Math.max(level * 0.42, 0.0001), time + 0.024 + soften);
+      gain.gain.exponentialRampToValueAtTime(0.0001, time + ring);
+      osc.connect(gain);
+      gain.connect(filter);
       osc.start(time);
-      osc.stop(time + duration + 0.03);
+      osc.stop(time + ring + 0.04);
     });
   }
 
   function schedule(index, time) {
-    const when = Math.max(time + (Math.random() - 0.5) * 0.014, ctx.currentTime + 0.01);
+    const when = Math.max(time + (Math.random() - 0.5) * 0.012, ctx.currentTime + 0.02);
     if (index % 3 === 0) {
       const chord = chords[Math.floor(index / 3)];
       chord.notes.forEach((note, noteIndex) => {
-        tone(frequency(note), when + noteIndex * 0.032, beat * 2.75, 0.03);
+        voice(frequency(note), when + noteIndex * (0.03 + Math.random() * 0.015), beat * 3.7, 0.055);
       });
-      tone(frequency(chord.bass), when, beat * 2.9, 0.042);
+      voice(frequency(chord.bass), when, beat * 3.9, 0.085);
     }
     const note = melody[index];
-    if (note) tone(frequency(note), when, beat * 1.7, 0.078);
+    if (note) voice(frequency(note), when, beat * 2.9, 0.17);
   }
 
   function tick() {
@@ -240,7 +281,7 @@ function createMusic() {
         master.gain.cancelScheduledValues(ctx.currentTime);
         const current = Math.max(master.gain.value, 0.0001);
         master.gain.setValueAtTime(current, ctx.currentTime);
-        master.gain.linearRampToValueAtTime(0.72, ctx.currentTime + 1.4);
+        master.gain.linearRampToValueAtTime(0.82, ctx.currentTime + 1.6);
         tick();
         return true;
       } catch (error) {
@@ -361,181 +402,6 @@ lightbox.addEventListener("touchend", (event) => {
   stepLightbox(delta < 0 ? 1 : -1);
 }, { passive: true });
 
-const giftModal = document.getElementById("gift-modal");
-const giftTitle = document.getElementById("gift-modal-title");
-const giftText = document.getElementById("gift-modal-text");
-let currentGiftId = "";
-
-function loadGifts() {
-  try { return JSON.parse(localStorage.getItem("hm-gifts") || "[]"); }
-  catch (error) { return []; }
-}
-
-function saveGifts(ids) {
-  try { localStorage.setItem("hm-gifts", JSON.stringify(ids)); }
-  catch (error) { /* a amostra segue mesmo sem armazenamento */ }
-}
-
-function renderGifts() {
-  const chosen = new Set(loadGifts());
-  document.querySelectorAll("[data-gift]").forEach((button) => {
-    const on = chosen.has(button.dataset.gift);
-    button.textContent = on ? "Escolhido" : "Presentear";
-    button.classList.toggle("is-chosen", on);
-    button.setAttribute("aria-pressed", on ? "true" : "false");
-    button.closest(".gift").classList.toggle("is-chosen", on);
-  });
-}
-
-function openGiftModal(id, name, alreadyChosen) {
-  currentGiftId = id;
-  giftTitle.textContent = alreadyChosen ? "Este já era seu" : "Presente anotado";
-  giftText.textContent = alreadyChosen
-    ? `${name} continua reservado neste navegador.`
-    : `Você escolheu ${name}.`;
-  returnFocus = document.activeElement;
-  giftModal.hidden = false;
-  giftModal.classList.add("is-open");
-  document.documentElement.classList.add("is-locked");
-  page.inert = true;
-  document.getElementById("gift-modal-close").focus();
-}
-
-function closeGiftModal() {
-  giftModal.classList.remove("is-open");
-  giftModal.hidden = true;
-  document.documentElement.classList.remove("is-locked");
-  page.inert = false;
-  if (returnFocus instanceof HTMLElement) returnFocus.focus();
-}
-
-document.querySelectorAll("[data-gift]").forEach((button) => {
-  button.addEventListener("click", () => {
-    const id = button.dataset.gift;
-    const chosen = loadGifts();
-    const already = chosen.includes(id);
-    if (!already) {
-      chosen.push(id);
-      saveGifts(chosen);
-      renderGifts();
-    }
-    openGiftModal(id, button.dataset.name, already);
-  });
-});
-
-document.getElementById("gift-modal-close").addEventListener("click", closeGiftModal);
-document.getElementById("gift-modal-undo").addEventListener("click", () => {
-  saveGifts(loadGifts().filter((id) => id !== currentGiftId));
-  renderGifts();
-  closeGiftModal();
-});
-giftModal.addEventListener("click", (event) => {
-  if (event.target === giftModal) closeGiftModal();
-});
-renderGifts();
-
-const form = document.getElementById("rsvp");
-const success = document.getElementById("rsvp-success");
-const guests = document.getElementById("rsvp-guests");
-
-function loadRsvp() {
-  try { return JSON.parse(localStorage.getItem("hm-rsvp") || "null"); }
-  catch (error) { return null; }
-}
-
-function syncGuests() {
-  const selected = form.querySelector('input[name="attendance"]:checked');
-  guests.disabled = selected?.value === "nao";
-}
-
-form.querySelectorAll('input[name="attendance"]').forEach((input) => {
-  input.addEventListener("change", syncGuests);
-});
-
-function clearErrors() {
-  form.querySelectorAll(".error").forEach((error) => { error.textContent = ""; });
-  form.querySelectorAll("[aria-invalid]").forEach((field) => field.removeAttribute("aria-invalid"));
-}
-
-function setError(id, message) {
-  const error = document.getElementById(`err-${id}`);
-  const field = id === "attendance"
-    ? form.querySelector('input[name="attendance"]')
-    : document.getElementById(`rsvp-${id}`);
-  error.textContent = message;
-  if (field) field.setAttribute("aria-invalid", "true");
-}
-
-const responses = {
-  sim: { title: "Seu sim está guardado.", body: "A mesa vai ter um lugar com o seu nome." },
-  nao: { title: "Obrigado por avisar.", body: "Vamos sentir a sua falta, e a cadeira fica livre para quem chegar de longe." },
-  talvez: { title: "Sem pressa.", body: "Quando souber, a resposta pode mudar por aqui mesmo." }
-};
-
-function showSaved(entry) {
-  const copy = responses[entry.attendance];
-  const count = entry.attendance === "nao" ? "" : ` Anotamos ${entry.guests} ${entry.guests === "1" ? "pessoa" : "pessoas"}.`;
-  document.getElementById("rsvp-success-title").textContent = copy.title;
-  document.getElementById("rsvp-success-text").textContent = `${entry.name}. ${copy.body}${count} Isso fica só neste navegador.`;
-  form.hidden = true;
-  success.hidden = false;
-  success.classList.add("is-on");
-}
-
-function showForm() {
-  success.classList.remove("is-on");
-  success.hidden = true;
-  form.hidden = false;
-}
-
-const savedRsvp = loadRsvp();
-if (savedRsvp) {
-  document.getElementById("rsvp-name").value = savedRsvp.name;
-  document.getElementById("rsvp-email").value = savedRsvp.email;
-  document.getElementById("rsvp-message").value = savedRsvp.message || "";
-  guests.value = savedRsvp.guests || "1";
-  const radio = form.querySelector(`input[value="${savedRsvp.attendance}"]`);
-  if (radio) radio.checked = true;
-  syncGuests();
-  showSaved(savedRsvp);
-}
-
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
-  clearErrors();
-  const name = document.getElementById("rsvp-name").value.trim();
-  const email = document.getElementById("rsvp-email").value.trim();
-  const attendance = form.querySelector('input[name="attendance"]:checked')?.value || "";
-  const message = document.getElementById("rsvp-message").value.trim();
-  let valid = true;
-
-  if (!name) { setError("name", "Como podemos te chamar?"); valid = false; }
-  if (!email) { setError("email", "Escreva um e-mail para a gente responder."); valid = false; }
-  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    setError("email", "Este e-mail parece incompleto.");
-    valid = false;
-  }
-  if (!attendance) { setError("attendance", "Diga se você vem."); valid = false; }
-  if (!valid) return;
-
-  const entry = {
-    name,
-    email,
-    attendance,
-    guests: attendance === "nao" ? "0" : guests.value,
-    message
-  };
-  try { localStorage.setItem("hm-rsvp", JSON.stringify(entry)); }
-  catch (error) { /* segue a confirmação visual */ }
-  showSaved(entry);
-  document.getElementById("rsvp-success-title").focus();
-});
-
-document.getElementById("rsvp-edit").addEventListener("click", () => {
-  showForm();
-  document.getElementById("rsvp-name").focus();
-});
-
 const header = document.querySelector(".site-header");
 const nav = document.getElementById("nav");
 const navToggle = document.getElementById("nav-toggle");
@@ -560,8 +426,7 @@ window.addEventListener("scroll", () => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
-    if (giftModal.classList.contains("is-open")) closeGiftModal();
-    else if (lightbox.classList.contains("is-open")) closeLightbox();
+    if (lightbox.classList.contains("is-open")) closeLightbox();
     else if (nav.classList.contains("is-open")) navToggle.click();
   }
   if (!lightbox.classList.contains("is-open")) return;
@@ -570,7 +435,6 @@ document.addEventListener("keydown", (event) => {
 });
 
 lightbox.addEventListener("keydown", trapTab);
-giftModal.addEventListener("keydown", trapTab);
 
 function trapTab(event) {
   if (event.key !== "Tab") return;

@@ -27,8 +27,6 @@
         <a href="#historia">História</a>
         <a href="#fotos">Fotos</a>
         <a href="#o-dia">O dia</a>
-        <a href="#presentes">Presentes</a>
-        <a href="#presenca">Presença</a>
       </nav>
     </header>
 
@@ -47,7 +45,6 @@
           <p class="hero-links">
             <a href="#historia">A história</a>
             <a href="#o-dia">O dia</a>
-            <a href="#presenca">Confirmar</a>
           </p>
         </div>
         <figure class="hero-photo">
@@ -183,7 +180,7 @@
               <p class="when">Festa · 17h30</p>
               <h3>No jardim</h3>
               <p>Brinde ao ar livre, jantar em mesa longa e música até mais tarde. A cozinha é a da fazenda. Se o vento vier, há mantas nas cadeiras.</p>
-              <p>Crianças são bem-vindas. Pousadas no centro de Tiradentes ficam a poucos minutos. Uma lista segue depois da confirmação.</p>
+              <p>Crianças são bem-vindas. Pousadas no centro de Tiradentes ficam a poucos minutos.</p>
             </article>
             <article class="info-card info-card-wide">
               <p class="when">Traje</p>
@@ -193,126 +190,13 @@
           </div>
         </div>
       </section>
-
-      <section class="section" id="presentes">
-        <div class="wrap">
-          <header class="section-intro">
-            <p class="section-kicker">Se quiserem presentear</p>
-            <h2 class="section-title">Lista de presentes</h2>
-            <p class="section-lead">A casa é pequena, e a vida que eles querem cabe em poucos objetos, algumas viagens e uma árvore. A presença já é o presente. O resto é carinho.</p>
-          </header>
-          <div class="gift-grid">
-            <article class="gift">
-              <h3>Lua de mel no Alentejo</h3>
-              <p>Um jantar longo, uma tarde de mar ou a passagem de um dia sem pressa.</p>
-              <p class="price">A partir de R$ 150</p>
-              <button type="button" class="button button-ghost" data-gift="alentejo" data-name="Lua de mel no Alentejo">Presentear</button>
-            </article>
-            <article class="gift">
-              <h3>Lençóis de linho</h3>
-              <p>Cru, lavado, para a cama da casa nova. O tipo de presente que se usa toda noite.</p>
-              <p class="price">R$ 420</p>
-              <button type="button" class="button button-ghost" data-gift="lencois" data-name="Lençóis de linho">Presentear</button>
-            </article>
-            <article class="gift">
-              <h3>Cafeteira italiana</h3>
-              <p>Para os domingos continuarem exatamente como são, mesmo numa cozinha nova.</p>
-              <p class="price">R$ 260</p>
-              <button type="button" class="button button-ghost" data-gift="cafe" data-name="Cafeteira italiana">Presentear</button>
-            </article>
-            <article class="gift">
-              <h3>Louça para quatro</h3>
-              <p>Pratos fundos, rasos e os de sobremesa. A mesa pequena agradece.</p>
-              <p class="price">R$ 580</p>
-              <button type="button" class="button button-ghost" data-gift="louca" data-name="Louça para quatro">Presentear</button>
-            </article>
-            <article class="gift">
-              <h3>Fim de semana na serra</h3>
-              <p>Uma pousada, uma lareira e nenhum plano escrito no papel.</p>
-              <p class="price">R$ 860</p>
-              <button type="button" class="button button-ghost" data-gift="serra" data-name="Fim de semana na serra">Presentear</button>
-            </article>
-            <article class="gift">
-              <h3>Uma árvore no jardim</h3>
-              <p>Oliveira ou ipê. Eles escolhem o lugar, vocês escolhem o gesto.</p>
-              <p class="price">R$ 180</p>
-              <button type="button" class="button button-ghost" data-gift="arvore" data-name="Uma árvore no jardim">Presentear</button>
-            </article>
-            <article class="gift">
-              <h3>Aulas de cerâmica</h3>
-              <p>Duas pessoas, mãos sujas de barro e uma peça para levar para casa.</p>
-              <p class="price">R$ 340</p>
-              <button type="button" class="button button-ghost" data-gift="ceramica" data-name="Aulas de cerâmica">Presentear</button>
-            </article>
-            <article class="gift">
-              <h3>Quadro para a parede</h3>
-              <p>Ainda não sabem qual. O presente é a escolha, feita com calma.</p>
-              <p class="price">R$ 490</p>
-              <button type="button" class="button button-ghost" data-gift="quadro" data-name="Quadro para a parede">Presentear</button>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="presenca">
-        <div class="wrap rsvp-layout">
-          <header class="section-intro">
-            <p class="section-kicker">Até 18 de agosto</p>
-            <h2 class="section-title">Confirme a presença</h2>
-            <p class="section-lead">Uma resposta, mesmo que seja um talvez, já ajuda a mesa a caber no jardim. Nesta amostra, ela fica salva só neste navegador.</p>
-          </header>
-          <div id="rsvp-panel">
-            <form id="rsvp" novalidate>
-              <label class="field">
-                <span>Seu nome</span>
-                <input id="rsvp-name" name="name" type="text" autocomplete="name" maxlength="80">
-                <small class="error" id="err-name"></small>
-              </label>
-              <label class="field">
-                <span>E-mail</span>
-                <input id="rsvp-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120">
-                <small class="error" id="err-email"></small>
-              </label>
-              <fieldset class="choices">
-                <legend>Você vem?</legend>
-                <label><input type="radio" name="attendance" value="sim"> <span>Sim, com alegria</span></label>
-                <label><input type="radio" name="attendance" value="nao"> <span>Não vou conseguir</span></label>
-                <label><input type="radio" name="attendance" value="talvez"> <span>Ainda não sei</span></label>
-                <small class="error" id="err-attendance"></small>
-              </fieldset>
-              <label class="field" id="guests-field">
-                <span>Quantas pessoas, contando com você?</span>
-                <select id="rsvp-guests" name="guests">
-                  <option value="1">1</option>
-                  <option value="2" selected>2</option>
-                  <option value="3">3</option>
-                  <option value="4">4</option>
-                  <option value="5">5</option>
-                  <option value="6">6</option>
-                </select>
-              </label>
-              <label class="field">
-                <span>Um recado, se quiser</span>
-                <textarea id="rsvp-message" name="message" rows="4" maxlength="500"></textarea>
-              </label>
-              <button type="submit" class="button">Enviar confirmação</button>
-            </form>
-            <div class="rsvp-success" id="rsvp-success" hidden>
-              <p class="section-kicker">Presença</p>
-              <h3 id="rsvp-success-title" tabindex="-1">Resposta guardada</h3>
-              <p id="rsvp-success-text"></p>
-              <button type="button" class="button button-ghost" id="rsvp-edit">Alterar resposta</button>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
         <p class="footer-names">Helena <em>&amp;</em> Miguel</p>
         <p>18 de setembro de 2027 · Tiradentes, Minas Gerais</p>
-        <p class="footer-note">Convite de amostra. Nomes, história, fotos e presentes são fictícios. A valsa ao fundo foi escrita para esta página.</p>
+        <p class="footer-note">Convite de amostra. Nomes, história e fotos são fictícios. A valsa ao fundo foi escrita para esta página.</p>
         <a class="text-link" href="#topo">Voltar ao início</a>
       </div>
     </footer>
@@ -367,19 +251,6 @@
       <button type="button" id="lightbox-prev">Anterior</button>
       <button type="button" id="lightbox-close">Fechar</button>
       <button type="button" id="lightbox-next">Próxima</button>
-    </div>
-  </div>
-
-  <div class="modal" id="gift-modal" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title" hidden>
-    <div class="modal-card">
-      <p class="section-kicker">Lista de presentes</p>
-      <h3 id="gift-modal-title">Presente anotado</h3>
-      <p id="gift-modal-text"></p>
-      <p class="modal-note">Nesta amostra não há pagamento. O gesto fica salvo só neste navegador.</p>
-      <div class="modal-actions">
-        <button type="button" class="button" id="gift-modal-close">Fechar</button>
-        <button type="button" class="button button-ghost" id="gift-modal-undo">Desfazer</button>
-      </div>
     </div>
   </div>
 
